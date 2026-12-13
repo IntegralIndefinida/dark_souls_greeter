@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Fake greetd: speaks the greetd IPC protocol on a socket so the greeter runs in a window. Password is "password"."""
 import json
-import os
 import socket
 import struct
 import sys
@@ -20,11 +19,8 @@ def recv(conn):
     return json.loads(conn.recv(n, socket.MSG_WAITALL))
 
 
-path = sys.argv[1]
-if os.path.exists(path):
-    os.unlink(path)
 srv = socket.socket(socket.AF_UNIX)
-srv.bind(path)
+srv.bind(sys.argv[1])  # try.sh removes a stale socket first
 srv.listen(1)
 
 while True:
