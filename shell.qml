@@ -147,6 +147,8 @@ ShellRoot {
                 id: logo
                 readonly property real px: Math.min(win.width * 0.105, win.height * 0.2)
                 readonly property real midline: dark.baselineOffset - px * 0.33 // middle of the capitals
+                readonly property color ink: "#f4f4f4"
+                function face(spacing) { return Qt.font({ family: garamond.font.family, bold: true, pixelSize: px, letterSpacing: px * spacing }); }
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: parent.height * 0.42 - midline
                 width: parent.width * 0.92
@@ -169,33 +171,10 @@ ShellRoot {
                     id: word
                     anchors.horizontalCenter: parent.horizontalCenter
                     transform: Scale { origin.y: logo.midline; yScale: 1.2 } // DS3 capitals are taller than Garamond's
-                    Text {
-                        id: dark
-                        text: "DARK"
-                        color: "#f4f4f4"
-                        font.family: garamond.font.family
-                        font.bold: true
-                        font.pixelSize: logo.px
-                        font.letterSpacing: logo.px * 0.03
-                    }
+                    Text { id: dark; text: "DARK"; color: logo.ink; font: logo.face(0.03) }
                     Item { id: gap; width: logo.px * 0.32; height: 1 }
-                    Text {
-                        text: "SOULS"
-                        color: "#f4f4f4"
-                        font.family: garamond.font.family
-                        font.bold: true
-                        font.pixelSize: logo.px
-                        font.letterSpacing: logo.px * 0.03
-                    }
-                    Text {
-                        leftPadding: logo.px * 0.15
-                        text: "III"
-                        color: "#f4f4f4"
-                        font.family: garamond.font.family
-                        font.bold: true
-                        font.pixelSize: logo.px
-                        font.letterSpacing: -logo.px * 0.03 // serifs touch, like the block numeral
-                    }
+                    Text { text: "SOULS"; color: logo.ink; font: logo.face(0.03) }
+                    Text { leftPadding: logo.px * 0.15; text: "III"; color: logo.ink; font: logo.face(-0.03) } // serifs touch, like the block numeral
                 }
                 Rectangle { // the ring between the words, outside the Row so the stretch keeps it round
                     x: word.x + gap.x + gap.width / 2 - width / 2
@@ -204,7 +183,7 @@ ShellRoot {
                     height: width
                     radius: width / 2
                     color: "transparent"
-                    border.color: "#f4f4f4"
+                    border.color: logo.ink
                     border.width: Math.max(1, logo.px * 0.025)
                 }
                 Image { anchors.fill: parent; source: "img/wear.png" }
