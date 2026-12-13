@@ -1,7 +1,6 @@
-// Dark Souls themed greeter for greetd. Runs as: cage -s -- quickshell -p shell.qml
+// Dark Souls III title-screen greeter for greetd. Runs as: cage -s -- quickshell -p shell.qml
 import QtQuick
 import QtQuick.Effects
-import QtQuick.Particles
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Greetd
@@ -9,13 +8,11 @@ import Quickshell.Services.Greetd
 ShellRoot {
     id: root
 
-    property string host: ""
     property var users: []
     property var sessions: [] // {name, exec, id, desktop}
     property int userIdx: 0
     property int sessIdx: 0
     property string pw: ""
-    property bool menu: false
     property int sel: 1 // 0 user, 1 password, 2 session, 3 quit
     property string status: ""
 
@@ -44,8 +41,6 @@ ShellRoot {
         e.accepted = true;
         if (busy) return;
         if (banner.visible) { anim.stop(); banner.opacity = 0; } // any key skips YOU DIED
-        const wake = !menu;
-        menu = true;
         switch (e.key) {
         case Qt.Key_Up: case Qt.Key_Backtab: sel = (sel + 3) % 4; break;
         case Qt.Key_Down: case Qt.Key_Tab: sel = (sel + 1) % 4; break;
@@ -54,7 +49,6 @@ ShellRoot {
         case Qt.Key_Escape: pw = ""; break;
         case Qt.Key_Backspace: pw = pw.slice(0, -1); break;
         case Qt.Key_Return: case Qt.Key_Enter:
-            if (wake) break;
             if (sel === 3) Quickshell.execDetached(["systemctl", "poweroff"]);
             else login();
             break;
@@ -92,11 +86,10 @@ ShellRoot {
         function onReadyToLaunch() { saveLast.running = true; banner.show(true); }
     }
 
-    // Users, sessions, hostname and the last choice, in one cheap call.
+    // Users, sessions and the last choice, in one cheap call.
     Process {
         running: true
         command: ["sh", "-c", `
-            printf 'H\\t%s\\n' "$(uname -n)"
             awk -F: '$3>=1000 && $3<60000 && $7 !~ /(nologin|false)$/ {print "U\\t" $1}' /etc/passwd
             for f in /usr/share/wayland-sessions/*.desktop; do
                 awk -v id="$(basename "$f" .desktop)" '
@@ -112,8 +105,7 @@ ShellRoot {
                 let last = [];
                 for (const line of text.split("\n")) {
                     const f = line.split("\t");
-                    if (f[0] === "H") root.host = f[1];
-                    else if (f[0] === "U") u.push(f[1]);
+                    if (f[0] === "U") u.push(f[1]);
                     else if (f[0] === "S") s.push({ name: f[1], exec: f[2], id: f[3], desktop: f[4] });
                     else if (f[0] === "L") last = f;
                 }
@@ -131,8 +123,8 @@ ShellRoot {
                   "_", root.user, root.session?.id ?? ""]
     }
 
-    FontLoader { id: cinzel; source: "fonts/Cinzel-Regular.ttf" }
-    FontLoader { source: "fonts/Cinzel-Bold.ttf" }
+    FontLoader { id: garamond; source: "fonts/EBGaramond-Regular.otf" }
+    FontLoader { source: "fonts/EBGaramond-Bold.otf" }
 
     FloatingWindow {
         id: win
@@ -148,178 +140,94 @@ ShellRoot {
             Keys.onPressed: e => root.key(e)
             NumberAnimation on opacity { from: 0; to: 1; duration: 700 }
 
-            MouseArea { anchors.fill: parent; onClicked: root.menu = true }
-
-            Rectangle {
-                anchors.fill: parent
-                gradient: Gradient {
-                    GradientStop { position: 0; color: "#000000" }
-                    GradientStop { position: 0.6; color: "#050302" }
-                    GradientStop { position: 1; color: "#160802" }
-                }
-            }
-
-            // Bonfire light on the floor.
-            Rectangle {
-                anchors.bottom: parent.bottom
-                width: parent.width
-                height: parent.height * 0.45
-                gradient: Gradient {
-                    GradientStop { position: 0; color: "transparent" }
-                    GradientStop { position: 1; color: "#3a1405" }
-                }
-                SequentialAnimation on opacity {
-                    loops: Animation.Infinite
-                    NumberAnimation { to: 0.6; duration: 170 }
-                    NumberAnimation { to: 1; duration: 260 }
-                    NumberAnimation { to: 0.8; duration: 140 }
-                    NumberAnimation { to: 1; duration: 330 }
-                }
-            }
-
-            ParticleSystem { id: ps }
-
-            ImageParticle {
-                system: ps
-                anchors.fill: parent
-                groups: ["fire"]
-                source: "qrc:///particleresources/glowdot.png"
-                color: "#ff4a0c"
-                colorVariation: 0.06
-                alpha: 0.1
-                entryEffect: ImageParticle.Fade
-            }
-            ImageParticle {
-                system: ps
-                anchors.fill: parent
-                groups: ["ember"]
-                source: "qrc:///particleresources/glowdot.png"
-                color: "#ffb04a"
-                colorVariation: 0.15
-                entryEffect: ImageParticle.Fade
-            }
-            Emitter {
-                system: ps
-                group: "fire"
+            // Logo: Garamond Bold caps on a hairline, worn by black specks (invisible on the black screen).
+            Item {
+                id: logo
+                readonly property real px: Math.min(win.width * 0.105, win.height * 0.2)
+                readonly property real midline: dark.baselineOffset - px * 0.33 // middle of the capitals
                 anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                width: parent.width * 0.05
-                height: 8
-                emitRate: 70
-                lifeSpan: 1000
-                lifeSpanVariation: 300
-                size: parent.height * 0.07
-                sizeVariation: size * 0.4
-                endSize: size * 0.1
-                velocity: AngleDirection {
-                    angle: 270
-                    angleVariation: 8
-                    magnitude: win.height * 0.17
-                    magnitudeVariation: win.height * 0.04
-                }
-            }
-            Emitter {
-                system: ps
-                group: "ember"
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                width: parent.width * 0.5
-                height: parent.height * 0.1
-                emitRate: 12
-                lifeSpan: 8000
-                lifeSpanVariation: 3000
-                size: 5
-                sizeVariation: 3
-                endSize: 1
-                velocity: AngleDirection {
-                    angle: 270
-                    angleVariation: 20
-                    magnitude: win.height * 0.07
-                    magnitudeVariation: win.height * 0.04
-                }
-            }
-            Wander { system: ps; groups: ["ember"]; xVariance: 80; pace: 80 }
+                y: parent.height * 0.42 - midline
+                width: parent.width * 0.92
+                height: word.height
+                opacity: menuCol.opacity // the banners show on a clear screen
 
-            Text {
-                id: title
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.horizontalCenterOffset: font.letterSpacing / 2 // letter spacing pads the right edge
-                y: parent.height * 0.2
-                text: root.host.toUpperCase()
-                color: "#e6dfd0"
-                font.family: cinzel.font.family
-                font.weight: Font.Bold
-                font.pixelSize: parent.height * 0.1
-                font.letterSpacing: parent.height * 0.015
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    shadowEnabled: true
-                    shadowColor: "#ff6a20"
-                    shadowBlur: 1
-                    shadowOpacity: 0.4
-                    shadowHorizontalOffset: 0
-                    shadowVerticalOffset: 0
-                }
-            }
-
-            Row {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.top: title.bottom
-                anchors.topMargin: parent.height * 0.015
-                spacing: parent.height * 0.025
                 Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: win.width * 0.12
-                    height: 1
+                    y: logo.midline
+                    width: parent.width
+                    height: Math.max(1, win.height * 0.0015)
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
                         GradientStop { position: 0; color: "transparent" }
-                        GradientStop { position: 1; color: "#a8875a" }
-                    }
-                }
-                Text {
-                    text: "Prepare to Die"
-                    color: "#a8875a"
-                    font.family: cinzel.font.family
-                    font.pixelSize: win.height * 0.022
-                    font.letterSpacing: win.height * 0.0066
-                }
-                Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: win.width * 0.12
-                    height: 1
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: "#a8875a" }
+                        GradientStop { position: 0.1; color: "#e8e8e8" }
+                        GradientStop { position: 0.9; color: "#e8e8e8" }
                         GradientStop { position: 1; color: "transparent" }
                     }
                 }
-            }
-
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: parent.height * 0.72
-                visible: !root.menu
-                text: "Press Any Button"
-                color: "#cfc6b4"
-                font.family: cinzel.font.family
-                font.pixelSize: parent.height * 0.028
-                font.letterSpacing: parent.height * 0.0056
-                SequentialAnimation on opacity {
-                    loops: Animation.Infinite
-                    running: !root.menu
-                    NumberAnimation { to: 1; duration: 900; easing.type: Easing.InOutSine }
-                    NumberAnimation { to: 0.2; duration: 900; easing.type: Easing.InOutSine }
+                Row {
+                    id: word
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    transform: Scale { origin.y: logo.midline; yScale: 1.2 } // DS3 capitals are taller than Garamond's
+                    Text {
+                        id: dark
+                        text: "DARK"
+                        color: "#f4f4f4"
+                        font.family: garamond.font.family
+                        font.bold: true
+                        font.pixelSize: logo.px
+                        font.letterSpacing: logo.px * 0.03
+                    }
+                    Item { id: gap; width: logo.px * 0.32; height: 1 }
+                    Text {
+                        text: "SOULS"
+                        color: "#f4f4f4"
+                        font.family: garamond.font.family
+                        font.bold: true
+                        font.pixelSize: logo.px
+                        font.letterSpacing: logo.px * 0.03
+                    }
+                    Text {
+                        leftPadding: logo.px * 0.15
+                        text: "III"
+                        color: "#f4f4f4"
+                        font.family: garamond.font.family
+                        font.bold: true
+                        font.pixelSize: logo.px
+                        font.letterSpacing: -logo.px * 0.03 // serifs touch, like the block numeral
+                    }
                 }
+                Rectangle { // the ring between the words, outside the Row so the stretch keeps it round
+                    x: word.x + gap.x + gap.width / 2 - width / 2
+                    y: logo.midline - height / 2 + logo.px * 0.06
+                    width: logo.px * 0.56
+                    height: width
+                    radius: width / 2
+                    color: "transparent"
+                    border.color: "#f4f4f4"
+                    border.width: Math.max(1, logo.px * 0.025)
+                }
+                Image { anchors.fill: parent; source: "img/wear.png" }
             }
 
             Column {
                 id: menuCol
+                readonly property real rowH: win.height * 0.0425
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: parent.height * 0.52
-                opacity: root.menu && !banner.visible ? 1 : 0
+                width: win.width * 0.3
+                y: logo.y + logo.midline + logo.px * 0.72 - rowH * 0.75 // chevron sits just under the logo
+                opacity: banner.visible ? 0 : 1
                 visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: 300 } }
+
+                Item {
+                    width: parent.width
+                    height: menuCol.rowH * 1.5
+                    Image {
+                        anchors.centerIn: parent
+                        source: "img/chevron.png"
+                        width: win.height * 0.02
+                        height: width / 2
+                    }
+                }
 
                 Repeater {
                     model: 4
@@ -327,42 +235,51 @@ ShellRoot {
                         id: row
                         required property int index
                         readonly property bool on: root.sel === index
-                        width: win.width * 0.5
-                        height: win.height * 0.062
+                        width: parent.width
+                        height: menuCol.rowH
 
-                        Rectangle { // the soft highlight band of the in-game menus
-                            anchors.fill: parent
-                            opacity: row.on ? 1 : 0
+                        Image { // gold glow under the selected item
+                            anchors.centerIn: parent
+                            source: "img/glow.png"
+                            width: win.width * 0.19
+                            height: parent.height * 1.1
+                            opacity: row.on ? 0.8 : 0
                             Behavior on opacity { NumberAnimation { duration: 120 } }
-                            gradient: Gradient {
-                                orientation: Gradient.Horizontal
-                                GradientStop { position: 0; color: "transparent" }
-                                GradientStop { position: 0.5; color: "#30ffe6c0" }
-                                GradientStop { position: 1; color: "transparent" }
-                            }
                         }
                         Text {
                             anchors.centerIn: parent
                             text: root.label(row.index, row.on)
-                            color: row.index === 1 && !root.pw ? "#5e574d" : row.on ? "#f2ead8" : "#8a8276"
-                            font.family: cinzel.font.family
-                            font.pixelSize: win.height * 0.03
-                            font.letterSpacing: 2
+                            // ends of the list and the empty password are dimmed, as in the game
+                            color: row.on ? "#f2ead4"
+                                 : row.index === 0 || row.index === 3 || (row.index === 1 && !root.pw) ? "#8c8c8c" : "#e2e2e2"
+                            font.family: garamond.font.family
+                            font.pixelSize: win.height * 0.022
                         }
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: { root.menu = true; root.sel = row.index; root.cycle(1); }
+                            onClicked: { root.sel = row.index; root.cycle(1); }
                         }
                     }
                 }
 
+                Item {
+                    width: parent.width
+                    height: menuCol.rowH * 1.5
+                    Image {
+                        anchors.centerIn: parent
+                        source: "img/chevron.png"
+                        mirrorVertically: true
+                        width: win.height * 0.02
+                        height: width / 2
+                    }
+                }
+
                 Text {
-                    width: win.width * 0.5
+                    width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    topPadding: win.height * 0.02
                     text: root.status
-                    color: "#8a8276"
-                    font.family: cinzel.font.family
+                    color: "#8c8c8c"
+                    font.family: garamond.font.family
                     font.pixelSize: win.height * 0.02
                 }
             }
@@ -393,9 +310,9 @@ ShellRoot {
                     anchors.horizontalCenterOffset: font.letterSpacing / 2
                     text: banner.lit ? "BONFIRE LIT" : "YOU DIED"
                     color: banner.lit ? "#e8b860" : "#a01a12"
-                    font.family: cinzel.font.family
-                    font.pixelSize: parent.height * 0.1
-                    font.letterSpacing: parent.height * 0.008
+                    font.family: garamond.font.family
+                    font.pixelSize: parent.height * 0.11
+                    font.letterSpacing: parent.height * 0.006
                     layer.enabled: banner.lit
                     layer.effect: MultiEffect {
                         shadowEnabled: true

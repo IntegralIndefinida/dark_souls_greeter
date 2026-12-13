@@ -10,6 +10,7 @@ command -v quickshell >/dev/null || pacman -S --needed quickshell
 
 install -Dm644 -t /etc/greetd/ds-greeter shell.qml
 install -Dm644 -t /etc/greetd/ds-greeter/fonts fonts/*
+install -Dm644 -t /etc/greetd/ds-greeter/img img/*
 [ -f /etc/greetd/config.toml ] && cp /etc/greetd/config.toml /etc/greetd/config.toml.bak
 install -Dm644 config.toml /etc/greetd/config.toml
 install -d -o greeter -g greeter /var/cache/ds-greeter # remembers the last user and session
