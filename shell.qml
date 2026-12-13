@@ -80,8 +80,7 @@ ShellRoot {
         }
         function onAuthFailure(message) { root.pw = ""; banner.show(false); }
         function onError(error) {
-            root.status = error;
-            Greetd.cancelSession();
+            root.status = error; // Quickshell ends the session itself after an error
             anim.stop(); // a failed launch must not leave the screen faded to black
             scene.opacity = 1;
             banner.opacity = 0;
