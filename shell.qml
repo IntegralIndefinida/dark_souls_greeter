@@ -21,7 +21,8 @@ ShellRoot {
     readonly property bool busy: Greetd.state !== GreetdState.Inactive
 
     function login() {
-        if (busy || !user || !session) return;
+        // No empty password: Enter that dismisses YOU DIED would cost a pam_faillock attempt (3 lock you out).
+        if (busy || !user || !session || !pw) return;
         status = "";
         Greetd.createSession(user);
     }
