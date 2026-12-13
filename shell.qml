@@ -29,7 +29,8 @@ ShellRoot {
     function launch() {
         const env = ["XDG_SESSION_TYPE=wayland", "XDG_SESSION_DESKTOP=" + session.id];
         if (session.desktop) env.push("XDG_CURRENT_DESKTOP=" + session.desktop);
-        Greetd.launch(["sh", "-c", "exec " + session.exec], env);
+        // greetd joins cmd with spaces and runs it via sh -c, so the Exec line goes in as one string.
+        Greetd.launch([session.exec], env);
     }
 
     function cycle(d) {

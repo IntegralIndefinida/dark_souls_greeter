@@ -32,6 +32,8 @@ while True:
     while (req := recv(conn)) is not None:
         shown = {k: "***" if k == "response" else v for k, v in req.items()}
         print("fakegreetd <-", shown, file=sys.stderr, flush=True)
+        if req["type"] == "start_session":  # what real greetd hands to /bin/sh -c (it joins cmd with spaces)
+            print("fakegreetd would run: exec " + " ".join(req["cmd"]), file=sys.stderr, flush=True)
         if req["type"] == "create_session":
             send(conn, {"type": "auth_message", "auth_message_type": "secret", "auth_message": "Password:"})
         elif req["type"] == "post_auth_message_response" and req.get("response") != "password":
