@@ -2,6 +2,6 @@
 vt = 1
 
 [default_session]
-# -s: allow VT switching; -m last: only the last connected monitor (external if docked)
-command = "cage -s -m last -- quickshell -p /etc/greetd/ds-greeter/shell.qml"
+# -s: allow VT switching; -d: no window title bar; -m last: only the last connected monitor (external if docked)
+command = "cage -s -d -m last -- quickshell -p /etc/greetd/ds-greeter/shell.qml"
 user = "greeter"
