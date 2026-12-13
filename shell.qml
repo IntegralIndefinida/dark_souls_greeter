@@ -51,7 +51,8 @@ ShellRoot {
         case Qt.Key_Escape: pw = ""; break;
         case Qt.Key_Backspace: pw = pw.slice(0, -1); break;
         case Qt.Key_Return: case Qt.Key_Enter:
-            if (sel === 3) Quickshell.execDetached(["systemctl", "poweroff"]);
+            // try.sh sets DS_GREETER_TRY: there Quit must not power off the dev machine.
+            if (sel === 3) Quickshell.execDetached(Quickshell.env("DS_GREETER_TRY") ? ["echo", "would power off"] : ["systemctl", "poweroff"]);
             else login();
             break;
         default:

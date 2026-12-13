@@ -6,4 +6,4 @@ python3 dev/fakegreetd.py "$sock" &
 pid=$!
 trap 'kill $pid 2>/dev/null' EXIT
 while [ ! -S "$sock" ]; do sleep 0.05; done
-GREETD_SOCK="$sock" quickshell -p shell.qml
+DS_GREETER_TRY=1 GREETD_SOCK="$sock" quickshell -p shell.qml
