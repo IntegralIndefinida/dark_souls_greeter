@@ -22,7 +22,8 @@ sudo ./install.sh
 ```
 
 It installs greetd, cage and Quickshell, copies the greeter to `/etc/greetd/ds-greeter`,
-writes `/etc/greetd/config.toml` (the first run keeps the old one as `config.toml.bak`)
+writes `/etc/greetd/config.toml` (the first run keeps the old one as `config.toml.bak`),
+adds gnome-keyring to `/etc/pam.d/greetd` so your login unlocks the keyring,
 and makes greetd the display manager from the next boot.
 
 Rollback: `sudo systemctl enable -f lightdm.service` (or your previous display manager).
@@ -51,6 +52,8 @@ A click on the user or session row also changes it.
 - Every PAM prompt gets the password, so OTP or 2FA logins won't work.
 - Keys are read as raw text: no input method or compose key.
 - Only Wayland sessions; no X11.
+- Logging in unlocks only the keyring named `login`, and only if its password is your login password.
+  Another keyring unlocks with it if you ticked "unlock automatically" when it last asked.
 - Empty passwords are refused, so a stray Enter doesn't count as a failed login.
 
 ## Files
