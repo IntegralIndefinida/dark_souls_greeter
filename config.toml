@@ -3,5 +3,6 @@ vt = 1
 
 [default_session]
 # -s: allow VT switching; -d: no window title bar; -m last: only the last connected monitor (external if docked)
-command = "cage -s -d -m last -- quickshell -p /etc/greetd/ds-greeter/shell.qml"
+# If the greeter fails to start (say, Quickshell was not rebuilt after a Qt update), agreety asks for the login as text.
+command = "sh -c 'cage -s -d -m last -- quickshell -p /etc/greetd/ds-greeter/shell.qml || exec agreety --cmd /bin/bash'"
 user = "greeter"

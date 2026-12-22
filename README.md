@@ -27,7 +27,8 @@ adds gnome-keyring to `/etc/pam.d/greetd` so your login unlocks the keyring,
 and makes greetd the display manager from the next boot.
 
 Rollback: `sudo systemctl enable -f lightdm.service` (or your previous display manager).
-If the greeter ever fails to start, Ctrl+Alt+F2 gives you a text login.
+If the greeter ever fails to start, you get a text login instead; Ctrl+Alt+F2 gives you another one.
+The usual cause is a Qt update: if your Quickshell comes from the AUR, rebuild it after each one.
 
 ## Controls
 
