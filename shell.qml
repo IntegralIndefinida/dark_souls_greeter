@@ -76,7 +76,7 @@ ShellRoot {
         function onAuthMessage(message, error, responseRequired, echoResponse) {
             // shortcut: every prompt gets the password, so OTP/2FA PAM stacks won't work.
             if (responseRequired) Greetd.respond(root.pw);
-            else root.status = message;
+            else root.status += message + "\n"; // PAM may send several (a locked account sends two)
         }
         function onAuthFailure(message) { root.pw = ""; banner.show(false); }
         function onError(error) {
