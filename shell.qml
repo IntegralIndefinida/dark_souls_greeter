@@ -240,6 +240,7 @@ ShellRoot {
                         }
                         MouseArea {
                             anchors.fill: parent
+                            enabled: !root.busy // like the keyboard: no changes while the login runs
                             onClicked: { root.sel = row.index; root.cycle(1); }
                         }
                     }
