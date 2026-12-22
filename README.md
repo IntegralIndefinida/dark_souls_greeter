@@ -15,6 +15,8 @@ A wrong password shows YOU DIED; the right one shows BONFIRE LIT, fades to black
 It runs the greeter against a fake greetd (`dev/fakegreetd.py`). The password is `password`.
 Nothing logs in, and Quit Game only prints what it would do.
 
+`./test.sh` runs the same thing with no window and checks a wrong password, the right one, and that every session in the menu is installed.
+
 ## Install (Arch Linux)
 
 ```sh
@@ -45,7 +47,7 @@ A click on the user or session row also changes it.
 ## What it shows
 
 - **Users:** accounts in `/etc/passwd` with UID 1000–59999 and a real login shell.
-- **Sessions:** Wayland sessions in `/usr/share/wayland-sessions` (not hidden).
+- **Sessions:** Wayland sessions in `/usr/share/wayland-sessions` (not hidden, and with their program installed).
 - It remembers the last user and session in `/var/cache/ds-greeter/last`. The first time, it picks Hyprland if installed.
 
 ## Limits
@@ -66,6 +68,7 @@ A click on the user or session row also changes it.
 | `config.toml` | greetd config: runs the greeter in cage on VT 1 as user `greeter` |
 | `install.sh` | System install |
 | `try.sh`, `dev/fakegreetd.py` | Run it in a window without logging in |
+| `test.sh`, `test.qml` | Test the login with no window |
 | `dev/textures.py` | Regenerates `img/` (needs numpy and Pillow) |
 | `fonts/` | EB Garamond, under the SIL Open Font License (`fonts/OFL.txt`) |
 
