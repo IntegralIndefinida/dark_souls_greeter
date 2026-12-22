@@ -52,6 +52,7 @@ A click on the user or session row also changes it.
 
 - Every PAM prompt gets the password, so OTP or 2FA logins won't work.
 - Keys are read as raw text: no input method or compose key.
+- The keyboard layout is US. For another one, put `XKB_DEFAULT_LAYOUT=es` (your layout) just before `cage` in `config.toml`, then install.
 - Only Wayland sessions; no X11.
 - Logging in unlocks only the keyring named `login`, and only if its password is your login password.
   Another keyring unlocks with it if you ticked "unlock automatically" when it last asked.
