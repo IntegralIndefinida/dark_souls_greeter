@@ -94,6 +94,8 @@ ShellRoot {
         command: ["sh", "-c", `
             awk -F: '$3>=1000 && $3<60000 && $7 !~ /(nologin|false)$/ {print "U\\t" $1}' /etc/passwd
             for f in /usr/share/wayland-sessions/*.desktop; do
+                t=$(sed -n 's/^TryExec=//p' "$f") # its program is missing: skip the session
+                [ -z "$t" ] || command -v "$t" >/dev/null || continue
                 awk -v id="$(basename "$f" .desktop)" '
                     /^Name=/ && !n {n=substr($0,6)} /^Exec=/ && !e {e=substr($0,6)}
                     /^DesktopNames=/ && !d {d=substr($0,14); gsub(/;/,":",d); sub(/:$/,"",d)}
