@@ -1,4 +1,4 @@
-// Dark Souls III title-screen greeter for greetd. Runs as: cage -s -- quickshell -p shell.qml
+// Dark Souls III title-screen greeter for greetd. config.toml has the command that runs it.
 import QtQuick
 import QtQuick.Effects
 import Quickshell
